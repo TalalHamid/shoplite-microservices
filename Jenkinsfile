@@ -6,9 +6,9 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'RUN_CLEANUP', defaultValue: false, description: 'Remove everything at the end of this build')
+        booleanParam(name: 'RUN_CLEANUP', defaultValue: true, description: 'Remove everything at the end of this build')
         string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '10', description: 'Waiting time before the cleanup')
-        booleanParam(name: 'DEMO_FAILURE', defaultValue: false, description: 'Run one Selenium test that fails on purpose')
+        booleanParam(name: 'DEMO_FAILURE', defaultValue: true, description: 'Run one Selenium test that fails on purpose')
     }
 
     options {
