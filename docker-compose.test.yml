@@ -1,0 +1,56 @@
+# A temporary copy of the whole application, used only by the Selenium stage.
+name: shoplite-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shoplite
+      POSTGRES_USER: shoplite
+      POSTGRES_PASSWORD: test-only
+    networks: [shoplite-test]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shoplite"]
+      interval: 3s
+      retries: 30
+
+  product-service:
+    image: ${REGISTRY}/shoplite-product-service:${TAG}
+    environment: &database
+      DB_HOST: postgres
+      DB_PASSWORD: test-only
+    networks: [shoplite-test]
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/ready')"]
+      interval: 3s
+      retries: 30
+
+  order-service:
+    image: ${REGISTRY}/shoplite-order-service:${TAG}
+    environment:
+      <<: *database
+      PRODUCT_SERVICE_URL: http://product-service:5001
+    networks: [shoplite-test]
+    depends_on: { product-service: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5002/ready')"]
+      interval: 3s
+      retries: 30
+
+  frontend:
+    image: ${REGISTRY}/shoplite-frontend:${TAG}
+    environment:
+      APP_VERSION: ${TAG}
+      PRODUCT_SERVICE_URL: http://product-service:5001
+      ORDER_SERVICE_URL: http://order-service:5002
+    networks: [shoplite-test]
+    depends_on: { order-service: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/')"]
+      interval: 3s
+      retries: 30
+
+networks:
+  shoplite-test:
+    name: shoplite-test

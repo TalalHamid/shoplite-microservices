@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ShopLite{% endblock %}</title>
+  <style>
+    :root { --accent: #1f5f8b; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1f2933; }
+    header { background: var(--accent); color: #fff; }
+    header div, main, footer { max-width: 960px; margin: 0 auto; padding: 16px; }
+    header div { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+    header strong { font-size: 22px; }
+    header a { color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .card, .panel { background: #fff; border: 1px solid #d9e0e6; border-radius: 6px; padding: 14px; }
+    .card h3 { font-size: 15px; margin: 0 0 8px; }
+    .card p { margin: 0; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    label { display: grid; gap: 4px; font-size: 14px; }
+    input, select, button { font-size: 16px; padding: 8px; }
+    button { background: var(--accent); color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #d9e0e6; }
+    .success { color: #17663a; font-weight: bold; }
+    .error { color: #b42318; font-weight: bold; }
+    footer { font-size: 13px; color: #55616d; }
+  </style>
+</head>
+<body>
+<header><div><strong>ShopLite</strong>
+  <a id="nav-products" href="{{ url_for('index') }}">Products</a>
+  <a id="nav-orders" href="{{ url_for('orders') }}">Orders</a></div></header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <p id="message" class="{{ category }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Talal Hamid, FA23-BSE-108 | Version <span id="version">{{ version }}</span> | Served by <span id="pod">{{ pod }}</span></footer>
+</body>
+</html>

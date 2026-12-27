@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Application metrics: request counts and response times of the three services.
+  - job_name: shoplite
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces: { names: [shoplite] }
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: "true"
+      - source_labels: [__meta_kubernetes_pod_phase]
+        action: drop
+        regex: Pending|Succeeded|Failed
+      - source_labels: [__meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        separator: ":"
+        target_label: __address__
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+
+  # CPU and memory of every pod, straight from the kubelet.
+  - job_name: kubelet
+    scheme: https
+    metrics_path: /metrics/resource
+    honor_labels: true
+    tls_config:
+      insecure_skip_verify: true     # Minikube's kubelet uses a self-signed certificate
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    kubernetes_sd_configs:
+      - role: node
+
+  # Replicas, restarts, pod readiness and autoscaler state.
+  - job_name: kube-state-metrics
+    honor_labels: true
+    static_configs:
+      - targets: ["kube-state-metrics:8080"]
